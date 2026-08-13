@@ -1,0 +1,82 @@
+import turtle
+import time
+import random
+
+# Screen setup
+wn = turtle.Screen()
+wn.title("Simple Car Game")
+wn.bgcolor("gray")
+wn.setup(width=600, height=600)
+wn.tracer(0)
+
+# Road limits
+left_edge = -150
+right_edge = 150
+
+# Player Car
+player = turtle.Turtle()
+player.shape("square")
+player.color("blue")
+player.penup()
+player.goto(0, -250)
+
+# Obstacle Car
+obstacle = turtle.Turtle()
+obstacle.shape("square")
+obstacle.color("red")
+obstacle.penup()
+obstacle.goto(random.randint(left_edge, right_edge), 300)
+obstacle.dy = 3
+
+# Score
+score = 0
+pen = turtle.Turtle()
+pen.speed(0)
+pen.color("white")
+pen.penup()
+pen.hideturtle()
+pen.goto(0, 260)
+pen.write("Score: 0", align="center", font=("Courier", 24, "normal"))
+
+# Movement functions
+def move_left():
+    x = player.xcor()
+    if x > left_edge:
+        player.setx(x - 20)
+
+def move_right():
+    x = player.xcor()
+    if x < right_edge:
+        player.setx(x + 20)
+
+# Keyboard bindings
+wn.listen()
+wn.onkeypress(move_left, "Left")
+wn.onkeypress(move_right, "Right")
+
+# Game Loop
+game_is_on = True
+while game_is_on:
+    wn.update()
+    
+    # Move the obstacle
+    obstacle.sety(obstacle.ycor() - obstacle.dy)
+    
+    # Reset obstacle if it goes off screen & increase score
+    if obstacle.ycor() < -300:
+        obstacle.goto(random.randint(left_edge, right_edge), 300)
+        obstacle.dy += 0.5  # Increase speed
+        score += 10
+        pen.clear()
+        pen.write(f"Score: {score}", align="center", font=("Courier", 24, "normal"))
+
+    # Collision detection
+    if player.distance(obstacle) < 20:
+        game_is_on = False
+        pen.goto(0, 0)
+        pen.color("yellow")
+        pen.write("GAME OVER", align="center", font=("Courier", 36, "normal"))
+
+    time.sleep(0.02)
+
+wn.mainloop()
